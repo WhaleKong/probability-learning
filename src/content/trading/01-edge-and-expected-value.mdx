@@ -1,0 +1,117 @@
+---
+slug: 01-edge-and-expected-value
+title: "Edge and Expected Value"
+description: "แปล Expected Value เป็น edge ของ trader และเข้าใจว่าทำไม short-term PnL ยังผันผวนได้"
+section: trading
+order: 1
+estimatedMinutes: 14
+prerequisites: ["05-expected-value-and-variance"]
+---
+
+## บทนำ
+
+ใน trading คำว่า edge ไม่ได้แปลว่าชนะทุกครั้ง แต่แปลว่าค่าเฉลี่ยระยะยาวของ payoff เป็นบวกเมื่อรวม probability และ payoff แล้ว แนวคิดนี้คือ Expected Value หรือ EV
+
+## หลักการ
+
+สำหรับผลลัพธ์ไม่ต่อเนื่อง Expected Value คือ:
+
+$$
+E[X]=\sum_i x_i P(X=x_i)
+$$
+
+ถ้า trade หนึ่งมีโอกาสชนะ $p$ ได้กำไร $W$ และโอกาสแพ้ $q=1-p$ เสีย $L$:
+
+$$
+EV = pW - qL
+$$
+
+ถ้า $EV>0$ strategy มี positive edge ต่อการเทรดหนึ่งครั้ง แต่ไม่ได้รับประกันว่าครั้งถัดไปจะกำไร
+
+## ตัวอย่าง
+
+เกมโยนเหรียญที่ชนะได้ 120 บาท แพ้เสีย 100 บาท และเหรียญยุติธรรม:
+
+$$
+EV = 0.5(120)-0.5(100)=10
+$$
+
+ค่าเฉลี่ยระยะยาวคือ +10 บาทต่อครั้ง แม้ใน 10 ครั้งแรกอาจแพ้ติดกันหลายครั้งได้
+
+ตัวอย่าง mean reversion trade:
+
+- win rate 55%
+- average win 0.8%
+- average loss 0.6%
+
+$$
+EV = 0.55(0.8\%) - 0.45(0.6\%) = 0.17\%
+$$
+
+ถ้าค่าใช้จ่ายรวม slippage และ fee มากกว่า 0.17% edge นี้อาจหายไปทันที
+
+## ทำไม positive EV ไม่ใช่กำไรรับประกัน
+
+EV เป็นค่าเฉลี่ยของ distribution ไม่ใช่ path ที่จะเกิดจริงในระยะสั้น จำนวน sample น้อยทำให้ variance ครอบงำผลลัพธ์ได้ trader จึงต้องดู position sizing, drawdown และ risk of ruin ควบคู่กัน
+
+## สรุป
+
+- Edge ใน trading คือ positive Expected Value หลังรวม cost
+- EV ใช้ทั้ง probability และ payoff ไม่ใช่ดู win rate อย่างเดียว
+- Strategy ที่ EV บวกยังมี losing streak ได้
+- Sample size และ variance เป็นเหตุผลที่ต้องมี risk management
+
+<Quiz
+  questions={[
+    {
+      id: "q1",
+      question: "Trade มี win rate 60%, ชนะได้ 2R, แพ้เสีย 1R ค่า EV คือเท่าไร",
+      choices: ["0.2R", "0.6R", "0.8R", "1.2R"],
+      answerIndex: 2,
+      explanation: "$EV=0.6(2R)-0.4(1R)=1.2R-0.4R=0.8R$",
+    },
+    {
+      id: "q2",
+      question: "ข้อใดอธิบาย positive EV ได้ถูกต้องที่สุด",
+      choices: [
+        "จะกำไรทุก trade",
+        "ค่าเฉลี่ยระยะยาวเป็นบวกถ้า assumption ถูก",
+        "ไม่มี drawdown",
+        "win rate ต้องมากกว่า 70%"
+      ],
+      answerIndex: 1,
+      explanation: "Positive EV เป็นคำกล่าวเรื่องค่าเฉลี่ยระยะยาว ไม่ใช่ guarantee สำหรับ path ระยะสั้น",
+    },
+    {
+      id: "q3",
+      question: "ทำไม win rate อย่างเดียวไม่พอวัด edge",
+      choices: [
+        "เพราะต้องดู payoff และ loss size ด้วย",
+        "เพราะ win rate ไม่เคยวัดได้",
+        "เพราะ payoff ไม่เกี่ยวกับ EV",
+        "เพราะ strategy ที่ win rate ต่ำต้องแย่เสมอ"
+      ],
+      answerIndex: 0,
+      explanation: "EV รวมทั้ง probability และ magnitude ของผลลัพธ์ strategy win rate ต่ำอาจดีได้ถ้า reward-to-risk สูงพอ",
+    },
+    {
+      id: "q4",
+      question: "Strategy มี win rate 40%, average win 3R, average loss 1R ค่า EV คือเท่าไร",
+      choices: ["0.0R", "0.2R", "0.6R", "1.2R"],
+      answerIndex: 2,
+      explanation: "$EV=0.4(3R)-0.6(1R)=1.2R-0.6R=0.6R$ แม้ win rate ต่ำกว่า 50% ก็ยังมี positive EV",
+    },
+    {
+      id: "q5",
+      question: "ถ้า EV ก่อน cost เท่ากับ 0.08% ต่อ trade แต่ fee และ slippage รวม 0.10% ข้อใดถูกต้อง",
+      choices: [
+        "edge หลัง cost เป็นบวก",
+        "edge หลัง cost เป็นศูนย์พอดี",
+        "edge หลัง cost ติดลบ",
+        "cost ไม่มีผลกับ EV"
+      ],
+      answerIndex: 2,
+      explanation: "EV หลัง cost คือ $0.08\\%-0.10\\%=-0.02\\%$ ดังนั้น edge ที่เห็นก่อน cost หายไป",
+    },
+  ]}
+/>

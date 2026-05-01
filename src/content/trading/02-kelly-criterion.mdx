@@ -1,0 +1,115 @@
+---
+slug: 02-kelly-criterion
+title: "Kelly Criterion"
+description: "คำนวณ fraction ที่ maximize log growth และเหตุผลที่ควรใช้ fractional Kelly"
+section: trading
+order: 2
+estimatedMinutes: 15
+prerequisites: ["01-edge-and-expected-value"]
+---
+
+## บทนำ
+
+Kelly Criterion ตอบคำถามว่า “ควรลงเงินกี่เปอร์เซ็นต์ของ capital” เมื่อเรารู้ edge และ payoff distribution เป้าหมายไม่ใช่ maximize profit ของ trade เดียว แต่ maximize long-term logarithmic growth
+
+## หลักการ
+
+สำหรับ bet แบบ binary ที่ชนะได้กำไร $b$ เท่าของเงินที่ลง, probability ชนะคือ $p$, probability แพ้คือ $q=1-p$:
+
+$$
+f^*=\frac{bp-q}{b}
+$$
+
+โดย $f^*$ คือ fraction ของ capital ที่ควรเสี่ยงตาม full Kelly
+
+ถ้า $f^*>0$ แปลว่ามี edge ตาม assumption ถ้า $f^* \le 0$ ไม่ควร bet
+
+ใน continuous approximation ที่ return มีค่าเฉลี่ย $\mu$ และ variance $\sigma^2$:
+
+$$
+f^*=\frac{\mu}{\sigma^2}
+$$
+
+สูตรนี้ให้ intuition ว่า sizing เพิ่มเมื่อ expected return สูงขึ้น และลดเมื่อ volatility สูงขึ้น
+
+## ตัวอย่าง
+
+สมมติ trade หนึ่งมีโอกาสชนะ $p=0.55$ ถ้าชนะได้ 1 เท่าของ risk ดังนั้น $b=1$ และ $q=0.45$
+
+$$
+f^*=\frac{1(0.55)-0.45}{1}=0.10
+$$
+
+Full Kelly คือเสี่ยง 10% ของ capital ต่อ trade ซึ่ง aggressive มากสำหรับ trading จริง
+
+ถ้าใช้ half Kelly:
+
+$$
+f = 0.5f^*=0.05
+$$
+
+จึงเสี่ยง 5% แทน ลด growth ที่คาดหวังบางส่วนเพื่อแลกกับ drawdown ที่นุ่มกว่า
+
+## ทำไมต้อง fractional Kelly
+
+Full Kelly ไวต่อ model error มาก ถ้าเราประเมิน $p$ สูงเกินจริงเพียงเล็กน้อย position size จะใหญ่เกินไป นอกจากนี้ return ในตลาดไม่เป็น binary สะอาด มี fat tails, slippage และ correlation ระหว่าง trade
+
+ในงานจริงหลาย desk ใช้ fractional Kelly เช่น quarter Kelly หรือ half Kelly แล้วใส่ cap เพิ่มจาก risk budget
+
+## สรุป
+
+- Kelly Criterion maximize long-term log growth
+- สูตร binary คือ $f^*=(bp-q)/b$
+- Continuous intuition คือ sizing แปรผันตาม $\mu/\sigma^2$
+- Full Kelly มัก aggressive เกินไปสำหรับตลาดจริง
+- Fractional Kelly ช่วยลด model risk และ drawdown
+
+<Quiz
+  questions={[
+    {
+      id: "q1",
+      question: "ถ้า $b=1$, $p=0.55$, $q=0.45$ ค่า full Kelly คือเท่าไร",
+      choices: ["0%", "5%", "10%", "55%"],
+      answerIndex: 2,
+      explanation: "$f^*=(1(0.55)-0.45)/1=0.10$ หรือ 10%",
+    },
+    {
+      id: "q2",
+      question: "เหตุผลหลักที่นิยมใช้ fractional Kelly คือข้อใด",
+      choices: [
+        "ทำให้ EV กลายเป็นศูนย์",
+        "ลด sensitivity ต่อ model error และ drawdown",
+        "ทำให้ไม่ต้องวัด volatility",
+        "ทำให้ชนะทุก trade"
+      ],
+      answerIndex: 1,
+      explanation: "Fractional Kelly ยอมลด growth บางส่วนเพื่อให้ sizing ไม่ aggressive เกินไปเมื่อ assumption ผิด",
+    },
+    {
+      id: "q3",
+      question: "ใน continuous version $f^*=\\mu/\\sigma^2$ ถ้า variance สูงขึ้นแต่ $\\mu$ เท่าเดิม sizing ควรเป็นอย่างไร",
+      choices: ["สูงขึ้น", "ลดลง", "เท่าเดิม", "กลายเป็น 100%"],
+      answerIndex: 1,
+      explanation: "Variance อยู่ใน denominator ดังนั้น volatility/risk ที่สูงขึ้นทำให้ Kelly fraction ลดลง",
+    },
+    {
+      id: "q4",
+      question: "ถ้า full Kelly เท่ากับ 12% แล้วใช้ half Kelly ควรเสี่ยงกี่เปอร์เซ็นต์ของ capital",
+      choices: ["3%", "6%", "12%", "24%"],
+      answerIndex: 1,
+      explanation: "Half Kelly คือใช้ครึ่งหนึ่งของ full Kelly ดังนั้น $0.5 \\times 12\\%=6\\%$",
+    },
+    {
+      id: "q5",
+      question: "ถ้า $bp-q \\le 0$ ในสูตร Kelly binary ควรตีความอย่างไร",
+      choices: [
+        "ควรเพิ่ม leverage",
+        "ไม่มี positive edge ตาม assumption นี้",
+        "ต้องใช้ full Kelly เสมอ",
+        "probability ชนะต้องเท่ากับ 100%"
+      ],
+      answerIndex: 1,
+      explanation: "เมื่อ numerator ไม่เป็นบวก Kelly fraction จะไม่เป็นบวก แปลว่า bet นี้ไม่มี edge เพียงพอตามค่าที่ประเมินไว้",
+    },
+  ]}
+/>

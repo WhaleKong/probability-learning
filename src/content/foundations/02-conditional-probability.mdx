@@ -1,0 +1,132 @@
+---
+slug: 02-conditional-probability
+title: "Conditional Probability and Bayes' Theorem"
+description: "เรียน $P(A|B)$, independence และ Bayes' theorem พร้อม intuition สำหรับ market regime"
+section: foundations
+order: 2
+estimatedMinutes: 15
+prerequisites: ["01-sample-space-and-events"]
+---
+
+## บทนำ
+
+ในตลาดจริงเราแทบไม่ถาม probability แบบลอยๆ แต่ถามแบบมีข้อมูลเพิ่ม เช่น “ถ้า volatility สูงแล้ว โอกาสที่ trend-following strategy จะกำไรเป็นเท่าไร” นี่คือ conditional probability
+
+## หลักการ
+
+Conditional probability ของ $A$ เมื่อรู้ว่า $B$ เกิดแล้วคือ:
+
+$$
+P(A|B)=\frac{P(A \cap B)}{P(B)}
+$$
+
+โดยต้องมี $P(B)>0$ ความหมายคือเราเปลี่ยน sample space จาก $\Omega$ ทั้งหมดให้เหลือเฉพาะกรณีที่ $B$ เกิด
+
+สอง event เป็น **independent** เมื่อ:
+
+$$
+P(A|B)=P(A)
+$$
+
+หรือเทียบเท่ากับ:
+
+$$
+P(A \cap B)=P(A)P(B)
+$$
+
+Bayes' theorem ใช้กลับทิศของเงื่อนไข:
+
+$$
+P(A|B)=\frac{P(B|A)P(A)}{P(B)}
+$$
+
+ในภาษาสถิติ:
+
+- $P(A)$ คือ prior
+- $P(B|A)$ คือ likelihood
+- $P(A|B)$ คือ posterior
+
+## ตัวอย่าง
+
+สมมติ model ตรวจสัญญาณ regime ว่าเป็น high-volatility วันหนึ่งมีข้อมูล:
+
+- $P(H)=0.20$ คือ prior ว่าตลาดเป็น high-volatility
+- $P(S|H)=0.80$ คือ model ส่งสัญญาณเมื่อ high-vol จริง
+- $P(S|H^c)=0.15$ คือ false positive rate
+
+หา $P(H|S)$:
+
+$$
+P(S)=P(S|H)P(H)+P(S|H^c)P(H^c)
+$$
+
+$$
+P(S)=0.80(0.20)+0.15(0.80)=0.28
+$$
+
+$$
+P(H|S)=\frac{0.80(0.20)}{0.28}\approx 0.571
+$$
+
+แม้สัญญาณแม่นพอสมควร posterior ยังแค่ประมาณ 57.1% เพราะ high-vol regime มี prior เพียง 20%
+
+## ประยุกต์กับการเทรด
+
+Bayes' theorem เตือนว่า signal ที่ดูดีต้องอ่านคู่กับ base rate เสมอ ถ้า regime ที่สนใจเกิดน้อยมาก false positive เพียงเล็กน้อยก็ทำให้ posterior ต่ำกว่าที่ intuition คิด
+
+## สรุป
+
+- Conditional probability เปลี่ยน sample space ตามข้อมูลที่รู้แล้ว
+- Independence แปลว่าการรู้ $B$ ไม่เปลี่ยน probability ของ $A$
+- Bayes' theorem อัปเดต prior เป็น posterior ด้วย evidence
+- Base rate สำคัญมากใน signal และ regime detection
+
+<Quiz
+  questions={[
+    {
+      id: "q1",
+      question: "นิยามของ $P(A|B)$ คือข้อใด",
+      choices: ["$P(A)P(B)$", "$P(A \\cap B)/P(B)$", "$P(B|A)/P(A)$", "$1-P(A)$"],
+      answerIndex: 1,
+      explanation: "Conditional probability คือ probability ของ intersection หารด้วย probability ของเงื่อนไข $B$",
+    },
+    {
+      id: "q2",
+      question: "ถ้า $A$ และ $B$ independent ข้อใดถูกต้อง",
+      choices: ["$P(A|B)=P(A)$", "$P(A|B)=P(B)$", "$P(A \\cap B)=0$", "$P(A \\cup B)=1$"],
+      answerIndex: 0,
+      explanation: "Independence หมายถึงการรู้ว่า $B$ เกิดแล้วไม่เปลี่ยน probability ของ $A$",
+    },
+    {
+      id: "q3",
+      question: "ใน Bayes' theorem คำว่า prior หมายถึงอะไร",
+      choices: [
+        "Probability หลังเห็นข้อมูล",
+        "Probability ของข้อมูลเมื่อ hypothesis จริง",
+        "Probability ก่อนเห็น evidence ใหม่",
+        "Probability ที่ต้องเท่ากับ 1 เสมอ"
+      ],
+      answerIndex: 2,
+      explanation: "Prior คือความเชื่อเริ่มต้น $P(A)$ ก่อนนำ evidence $B$ มาอัปเดตเป็น posterior",
+    },
+    {
+      id: "q4",
+      question: "ถ้า $P(A \\cap B)=0.18$ และ $P(B)=0.30$ แล้ว $P(A|B)$ เท่ากับเท่าไร",
+      choices: ["0.06", "0.30", "0.60", "1.67"],
+      answerIndex: 2,
+      explanation: "$P(A|B)=P(A \\cap B)/P(B)=0.18/0.30=0.60$",
+    },
+    {
+      id: "q5",
+      question: "เหตุใด base rate จึงสำคัญเมื่อประเมิน trading signal",
+      choices: [
+        "เพราะ signal ที่ดีไม่ต้องมี false positive",
+        "เพราะ posterior ขึ้นกับ prior ไม่ใช่ likelihood อย่างเดียว",
+        "เพราะ base rate ต้องเท่ากับ win rate เสมอ",
+        "เพราะ Bayes' theorem ใช้กับ finance ไม่ได้"
+      ],
+      answerIndex: 1,
+      explanation: "Bayes' theorem รวม prior/base rate เข้าไปด้วย signal ที่ดูแม่นอาจให้ posterior ต่ำถ้า regime นั้นเกิดน้อยมาก",
+    },
+  ]}
+/>

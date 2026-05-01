@@ -1,0 +1,121 @@
+---
+slug: 01-random-walks
+title: "Random Walks"
+description: "เข้าใจ symmetric และ biased Random Walk พร้อม scaling ของ variance และ intuition สู่ Brownian Motion"
+section: stochastic
+order: 1
+estimatedMinutes: 16
+prerequisites: ["02-conditional-probability"]
+---
+
+## บทนำ
+
+Random Walk เป็นโมเดลง่ายมากแต่ทรงพลัง: เริ่มจากตำแหน่งหนึ่ง แล้วขยับขึ้นหรือลงแบบสุ่มทีละ step แนวคิดนี้เป็นสะพานไปสู่ Brownian Motion และ price modeling ใน finance
+
+## หลักการ
+
+ให้ $X_i$ เป็น step ที่มีค่า $+1$ หรือ $-1$ และตำแหน่งหลัง $n$ step คือ:
+
+$$
+S_n = X_1 + X_2 + \cdots + X_n
+$$
+
+สำหรับ symmetric random walk:
+
+$$
+P(X_i=1)=P(X_i=-1)=0.5
+$$
+
+ดังนั้น:
+
+$$
+E[S_n]=0
+$$
+
+และ:
+
+$$
+Var(S_n)=n
+$$
+
+standard deviation จึงเป็น $\sqrt{n}$ นี่คือเหตุผลที่ uncertainty เติบโตตาม square-root of time ไม่ใช่ตามเวลาแบบเส้นตรง
+
+สำหรับ biased random walk ที่ $P(X_i=1)=p$ และ $P(X_i=-1)=q$:
+
+$$
+E[X_i]=p-q=2p-1
+$$
+
+ดังนั้น:
+
+$$
+E[S_n]=n(2p-1)
+$$
+
+## ตัวอย่าง
+
+ถ้า $p=0.55$ และเดิน 100 step:
+
+$$
+E[S_{100}]=100(2(0.55)-1)=10
+$$
+
+แม้ expected position เป็น +10 แต่ path จริงยังแกว่งมากเพราะ standard deviation อยู่ระดับ $\sqrt{100}=10$ สำหรับกรณี symmetric และใกล้เคียงกันใน biased case
+
+สำหรับ symmetric random walk ที่เริ่มจาก 0 ความน่าจะเป็นที่จะอยู่ที่ $+2$ หลัง 4 step ต้องมีขึ้น 3 ครั้ง ลง 1 ครั้ง:
+
+$$
+P(S_4=2)=\binom{4}{3}(0.5)^4=\frac{4}{16}=0.25
+$$
+
+## เชื่อมไปราคาหุ้น
+
+ถ้า step เล็กลงและเวลาแบ่งถี่ขึ้น random walk จะนำไปสู่ Brownian Motion ใน limit โมเดลราคาหุ้นจำนวนมากเริ่มจาก idea ว่า log return มีส่วนสุ่มที่สะสมแบบนี้ แล้วเพิ่ม drift และ volatility เข้าไป
+
+## สรุป
+
+- Random Walk คือผลรวมของ random steps
+- Symmetric walk มี expected position เท่ากับ 0
+- Variance โตตาม $n$ แต่ standard deviation โตตาม $\sqrt{n}$
+- Biased walk มี drift $2p-1$ ต่อ step
+- Brownian Motion เป็น continuous-time intuition ต่อจาก random walk
+
+<Quiz
+  questions={[
+    {
+      id: "q1",
+      question: "สำหรับ symmetric random walk ค่า $E[S_n]$ เท่ากับข้อใด",
+      choices: ["$0$", "$n$", "$\\sqrt{n}$", "$2n$"],
+      answerIndex: 0,
+      explanation: "เมื่อ step +1 และ -1 มี probability เท่ากัน ค่าเฉลี่ยต่อ step เป็น 0 ดังนั้นผลรวมก็มี expected value เป็น 0",
+    },
+    {
+      id: "q2",
+      question: "ถ้า $Var(S_n)=n$ standard deviation scale ตามอะไร",
+      choices: ["$n^2$", "$n$", "$\\sqrt{n}$", "$1/n$"],
+      answerIndex: 2,
+      explanation: "standard deviation คือรากที่สองของ variance ดังนั้นเท่ากับ $\\sqrt{n}$",
+    },
+    {
+      id: "q3",
+      question: "สำหรับ biased walk ที่ $p=0.60$ ค่า expected step $E[X_i]$ คือเท่าไร",
+      choices: ["0.10", "0.20", "0.40", "0.60"],
+      answerIndex: 1,
+      explanation: "$E[X_i]=p-q=0.60-0.40=0.20$ หรือใช้ $2p-1=0.20$",
+    },
+    {
+      id: "q4",
+      question: "ถ้า symmetric random walk เดิน 25 step standard deviation ของตำแหน่ง scale ประมาณเท่าไร",
+      choices: ["5", "12.5", "25", "625"],
+      answerIndex: 0,
+      explanation: "สำหรับ symmetric walk มี $Var(S_n)=n$ ดังนั้น standard deviation คือ $\\sqrt{25}=5$",
+    },
+    {
+      id: "q5",
+      question: "ต้องมี step ขึ้นกี่ครั้งจึงจะได้ $S_6=2$ เมื่อแต่ละ step เป็น $+1$ หรือ $-1$",
+      choices: ["2 ครั้ง", "3 ครั้ง", "4 ครั้ง", "5 ครั้ง"],
+      answerIndex: 2,
+      explanation: "ให้จำนวนขึ้นเป็น $u$ และลงเป็น $6-u$ ต้องมี $u-(6-u)=2$ ดังนั้น $2u-6=2$ ได้ $u=4$",
+    },
+  ]}
+/>

@@ -1,0 +1,126 @@
+---
+slug: 01-sample-space-and-events
+title: "Sample Space and Events"
+description: "ทำความเข้าใจ sample space, event และ probability axioms ผ่านตัวอย่าง dice และ cards"
+section: foundations
+order: 1
+estimatedMinutes: 12
+---
+
+## บทนำ
+
+Probability เริ่มจากการระบุว่า “อะไรเกิดขึ้นได้บ้าง” ก่อนคำนวณว่าแต่ละเหตุการณ์มีโอกาสเท่าไร สำหรับ quant trader ขั้นตอนนี้เหมือนการกำหนด universe ของ scenario เช่น วันพรุ่งนี้ราคา up, down หรือ flat ก่อนเอาไปวัด risk และ payoff
+
+## หลักการ
+
+**Sample space** เขียนแทนด้วย $\Omega$ คือเซตของผลลัพธ์ที่เป็นไปได้ทั้งหมด ส่วน **event** คือ subset ของ $\Omega$
+
+ถ้าทอยลูกเต๋าหนึ่งลูก:
+
+$$
+\Omega = \{1,2,3,4,5,6\}
+$$
+
+event “ได้เลขคู่” คือ $A = \{2,4,6\}$ และถ้าลูกเต๋ายุติธรรม $P(A)=3/6=1/2$
+
+Kolmogorov probability axioms มี 3 ข้อ:
+
+1. $P(A) \ge 0$ สำหรับทุก event $A$
+2. $P(\Omega)=1$
+3. ถ้า $A$ และ $B$ ไม่ทับกัน หรือ mutually exclusive, $P(A \cup B)=P(A)+P(B)$
+
+สัญลักษณ์ที่ใช้บ่อย:
+
+- $A \cup B$ คือ union: เกิด $A$ หรือ $B$
+- $A \cap B$ คือ intersection: เกิดทั้ง $A$ และ $B$
+- $A^c$ คือ complement: ไม่เกิด $A$
+
+กฎสำคัญคือ:
+
+$$
+P(A^c)=1-P(A)
+$$
+
+และสำหรับ event ใดๆ:
+
+$$
+P(A \cup B)=P(A)+P(B)-P(A \cap B)
+$$
+
+## ตัวอย่าง
+
+หยิบไพ่ 1 ใบจาก deck 52 ใบ ให้ $A$ คือ “ได้หัวใจ” และ $B$ คือ “ได้ King”
+
+- $P(A)=13/52$
+- $P(B)=4/52$
+- $P(A \cap B)=1/52$ เพราะมี King of Hearts ใบเดียว
+
+ดังนั้น:
+
+$$
+P(A \cup B)=\frac{13}{52}+\frac{4}{52}-\frac{1}{52}=\frac{16}{52}
+$$
+
+การลบ $P(A \cap B)$ ออกหนึ่งครั้งสำคัญ เพราะ King of Hearts ถูกนับซ้ำในทั้งสอง event
+
+## ประยุกต์กับการเทรด
+
+ใน strategy หนึ่ง เราอาจนิยาม $\Omega$ เป็น scenario ของวันถัดไป เช่น return มากกว่า 1%, อยู่ระหว่าง -1% ถึง 1%, หรือต่ำกว่า -1% การนิยาม event ให้ชัดช่วยให้ backtest และ risk report ไม่ผสมคำถามหลายอย่างเข้าด้วยกัน
+
+## สรุป
+
+- Sample space คือผลลัพธ์ทั้งหมดที่เป็นไปได้
+- Event คือ subset ของ sample space
+- Complement ใช้กฎ $P(A^c)=1-P(A)$
+- Union ของ event ที่ทับกันต้องลบ intersection ออก
+- ก่อนคำนวณ probability ต้องนิยาม scenario ให้ชัด
+
+<Quiz
+  questions={[
+    {
+      id: "q1",
+      question: "ถ้าทอยลูกเต๋ายุติธรรมหนึ่งลูก event $A=\\{2,4,6\\}$ มี probability เท่าไร",
+      choices: ["$1/6$", "$1/3$", "$1/2$", "$2/3$"],
+      answerIndex: 2,
+      explanation: "$A$ มี 3 outcome จาก sample space 6 outcome ดังนั้น $P(A)=3/6=1/2$",
+    },
+    {
+      id: "q2",
+      question: "ถ้า $P(A)=0.35$ แล้ว $P(A^c)$ เท่ากับข้อใด",
+      choices: ["0.35", "0.50", "0.65", "1.35"],
+      answerIndex: 2,
+      explanation: "Complement rule คือ $P(A^c)=1-P(A)$ ดังนั้น $1-0.35=0.65$",
+    },
+    {
+      id: "q3",
+      question: "สูตรใดถูกต้องสำหรับ union ของ event ที่อาจทับกัน",
+      choices: [
+        "$P(A \\cup B)=P(A)+P(B)$ เสมอ",
+        "$P(A \\cup B)=P(A)+P(B)-P(A \\cap B)$",
+        "$P(A \\cup B)=P(A)P(B)$",
+        "$P(A \\cup B)=1-P(A \\cap B)$"
+      ],
+      answerIndex: 1,
+      explanation: "ถ้า event ทับกัน ต้องลบ intersection เพื่อแก้การนับซ้ำ",
+    },
+    {
+      id: "q4",
+      question: "ถ้าหยิบไพ่ 1 ใบจาก deck 52 ใบ event “ได้ Ace” มี probability เท่าไร",
+      choices: ["$1/52$", "$4/52$", "$13/52$", "$26/52$"],
+      answerIndex: 1,
+      explanation: "ใน deck มาตรฐานมี Ace 4 ใบจากทั้งหมด 52 ใบ ดังนั้น probability คือ $4/52=1/13$",
+    },
+    {
+      id: "q5",
+      question: "Event สองเหตุการณ์แบบ mutually exclusive มีลักษณะอย่างไร",
+      choices: [
+        "เกิดพร้อมกันได้เสมอ",
+        "มี intersection เป็น empty set",
+        "ต้องมี probability เท่ากัน",
+        "ต้องเป็น complement กันเสมอ"
+      ],
+      answerIndex: 1,
+      explanation: "Mutually exclusive หมายถึงสอง event เกิดพร้อมกันไม่ได้ ดังนั้น $A \\cap B=\\emptyset$",
+    },
+  ]}
+/>
